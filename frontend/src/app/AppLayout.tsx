@@ -13,6 +13,9 @@ export function AppLayout() {
             Создать
           </NavLink>
         </nav>
+        <p className="temporary-notice">
+          Данные сохраняются только в оперативной памяти и сбрасываются к исходным при перезагрузке страницы.
+        </p>
       </header>
       <main>
         <Outlet />

@@ -1,0 +1,188 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import type { RecipeCategory, RecipeDifficulty, RecipeDraft } from '../types/recipe'
+
+type RecipeFormProps = {
+  initialValues: RecipeDraft
+  onSave: (draft: RecipeDraft) => void
+  onCancel: () => void
+}
+
+export function RecipeForm(props: RecipeFormProps) {
+  const [draft, setDraft] = useState(() => ({
+    title: props.initialValues.title,
+    description: props.initialValues.description,
+    category: props.initialValues.category,
+    difficulty: props.initialValues.difficulty,
+    cookingTimeMinutes: String(props.initialValues.cookingTimeMinutes || ''),
+    servings: String(props.initialValues.servings || ''),
+    calories: String(props.initialValues.calories || ''),
+    createdAt: props.initialValues.createdAt,
+  }))
+  const [error, setError] = useState('')
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    const title = draft.title.trim()
+    if (title.length < 3 || title.length > 100) {
+      setError('Название должно содержать от 3 до 100 символов.')
+      return
+    }
+
+    const description = draft.description.trim()
+    if (description.length < 10) {
+      setError('Описание рецепта должно содержать не менее 10 символов.')
+      return
+    }
+
+    if (!draft.createdAt) {
+      setError('Укажите дату добавления рецепта.')
+      return
+    }
+
+    const cookingTime = Number(draft.cookingTimeMinutes)
+    if (!draft.cookingTimeMinutes.trim() || !Number.isFinite(cookingTime) || cookingTime <= 0 || cookingTime > 1440) {
+      setError('Время приготовления должно быть числом от 1 до 1440 минут.')
+      return
+    }
+
+    const servings = Number(draft.servings)
+    if (!draft.servings.trim() || !Number.isFinite(servings) || servings <= 0 || servings > 100) {
+      setError('Количество порций должно быть числом от 1 до 100.')
+      return
+    }
+
+    const calories = Number(draft.calories)
+    if (!draft.calories.trim() || !Number.isFinite(calories) || calories < 0 || calories > 5000) {
+      setError('Калорийность должна быть числом от 0 до 5000 ккал.')
+      return
+    }
+
+    if (draft.difficulty === 'hard' && cookingTime < 30) {
+      setError('Для рецепта высокой сложности время приготовления должно быть не менее 30 минут.')
+      return
+    }
+
+    setError('')
+    props.onSave({
+      title,
+      description,
+      category: draft.category,
+      difficulty: draft.difficulty,
+      cookingTimeMinutes: cookingTime,
+      servings,
+      calories,
+      createdAt: draft.createdAt,
+    })
+  }
+
+  return (
+    <form onSubmit={handleSubmit} noValidate>
+      <div>
+        <label htmlFor="recipe-title">Название</label>
+        <input
+          id="recipe-title"
+          value={draft.title}
+          required
+          onChange={(e) => setDraft({ ...draft, title: e.target.value })}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="recipe-description">Описание</label>
+        <textarea
+          id="recipe-description"
+          value={draft.description}
+          required
+          onChange={(e) => setDraft({ ...draft, description: e.target.value })}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="recipe-category">Категория</label>
+        <select
+          id="recipe-category"
+          value={draft.category}
+          onChange={(e) => {
+            const category = e.target.value as RecipeCategory
+            setDraft({ ...draft, category })
+          }}
+        >
+          <option value="soup">Суп</option>
+          <option value="main">Основное блюдо</option>
+          <option value="salad">Салат</option>
+          <option value="dessert">Десерт</option>
+          <option value="bakery">Выпечка</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="recipe-difficulty">Сложность</label>
+        <select
+          id="recipe-difficulty"
+          value={draft.difficulty}
+          onChange={(e) => {
+            const difficulty = e.target.value as RecipeDifficulty
+            setDraft({ ...draft, difficulty })
+          }}
+        >
+          <option value="easy">Простой</option>
+          <option value="medium">Средний</option>
+          <option value="hard">Сложный</option>
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="recipe-cooking-time">Время приготовления (мин)</label>
+        <input
+          id="recipe-cooking-time"
+          type="number"
+          value={draft.cookingTimeMinutes}
+          required
+          onChange={(e) => setDraft({ ...draft, cookingTimeMinutes: e.target.value })}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="recipe-servings">Порций</label>
+        <input
+          id="recipe-servings"
+          type="number"
+          value={draft.servings}
+          required
+          onChange={(e) => setDraft({ ...draft, servings: e.target.value })}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="recipe-calories">Калорийность (ккал)</label>
+        <input
+          id="recipe-calories"
+          type="number"
+          value={draft.calories}
+          required
+          onChange={(e) => setDraft({ ...draft, calories: e.target.value })}
+        />
+      </div>
+
+      <div>
+        <label htmlFor="recipe-created-at">Дата</label>
+        <input
+          id="recipe-created-at"
+          type="date"
+          value={draft.createdAt}
+          required
+          onChange={(e) => setDraft({ ...draft, createdAt: e.target.value })}
+        />
+      </div>
+
+      {error && <p role="alert">{error}</p>}
+
+      <button type="submit">Сохранить</button>
+      <button type="button" onClick={props.onCancel}>
+        Отмена
+      </button>
+    </form>
+  )
+}

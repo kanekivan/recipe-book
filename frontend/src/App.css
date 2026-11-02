@@ -24,6 +24,20 @@ nav a.active {
   font-weight: bold;
 }
 
+.temporary-notice {
+  margin: 8px 0 0 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.filter-block {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .recipe-list {
   display: grid;
   gap: 16px;
@@ -49,6 +63,43 @@ nav a.active {
 
 .recipe-details h1 {
   margin-top: 0;
+}
+
+.recipe-actions {
+  margin-top: 16px;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 480px;
+  margin-top: 16px;
+}
+
+form label {
+  display: block;
+  font-weight: bold;
+  margin-bottom: 4px;
+}
+
+form input,
+form textarea,
+form select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 6px;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+form textarea {
+  min-height: 80px;
+}
+
+form p[role="alert"] {
+  color: #c00;
+  margin: 0;
 }
 
 @media (min-width: 760px) {

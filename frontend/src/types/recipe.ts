@@ -19,6 +19,8 @@ export type Recipe = {
   createdAt: string
 }
 
+export type RecipeDraft = Omit<Recipe, 'id'>
+
 export const categoryLabels: Record<RecipeCategory, string> = {
   soup: 'Суп',
   main: 'Основное блюдо',

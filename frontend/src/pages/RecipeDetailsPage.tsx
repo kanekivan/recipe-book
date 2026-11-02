@@ -1,9 +1,15 @@
-import { Link, useParams } from 'react-router'
-import { recipes } from '../data/recipes'
+import { Link, useNavigate, useParams } from 'react-router'
+import type { Recipe } from '../types/recipe'
 import { categoryLabels, difficultyLabels } from '../types/recipe'
 
-export function RecipeDetailsPage() {
+type RecipeDetailsPageProps = {
+  recipes: Recipe[]
+  onDelete: (id: string) => void
+}
+
+export function RecipeDetailsPage({ recipes, onDelete }: RecipeDetailsPageProps) {
   const { id } = useParams()
+  const navigate = useNavigate()
   const recipe = recipes.find((item) => item.id === id)
 
   if (!recipe) {
@@ -26,7 +32,23 @@ export function RecipeDetailsPage() {
       <p><strong>Порций:</strong> {recipe.servings}</p>
       <p><strong>Калорийность:</strong> {recipe.calories} ккал</p>
       <p><strong>Дата добавления:</strong> {recipe.createdAt}</p>
-      <Link to="/recipes">К списку рецептов</Link>
+      <div className="recipe-actions">
+        <Link to={`/recipes/${recipe.id}/edit`}>Редактировать</Link>
+        {' | '}
+        <button
+          type="button"
+          onClick={() => {
+            if (window.confirm(`Удалить рецепт «${recipe.title}»?`)) {
+              onDelete(recipe.id)
+              navigate('/recipes', { replace: true })
+            }
+          }}
+        >
+          Удалить
+        </button>
+        {' | '}
+        <Link to="/recipes">К списку рецептов</Link>
+      </div>
     </section>
   )
 }

@@ -13,8 +13,8 @@ export function RecipeCard({ recipe }: RecipeCardProps) {
         <Link to={`/recipes/${recipe.id}`}>{recipe.title}</Link>
       </h2>
       <p>{recipe.description}</p>
-      <p>Категория: {categoryLabels[recipe.category]}</p>
-      <p>Сложность: {difficultyLabels[recipe.difficulty]}</p>
+      <p>Категория: {categoryLabels[recipe.category] ?? recipe.category}</p>
+      <p>Сложность: {difficultyLabels[recipe.difficulty] ?? recipe.difficulty}</p>
       <p>Время приготовления: {recipe.cookingTimeMinutes} мин.</p>
     </article>
   )

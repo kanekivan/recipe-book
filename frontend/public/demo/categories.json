@@ -1,0 +1,7 @@
+[
+  { "id": "soup", "name": "Суп" },
+  { "id": "main", "name": "Основное блюдо" },
+  { "id": "salad", "name": "Салат" },
+  { "id": "dessert", "name": "Десерт" },
+  { "id": "bakery", "name": "Выпечка" }
+]

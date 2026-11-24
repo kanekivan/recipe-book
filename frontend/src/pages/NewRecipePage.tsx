@@ -9,7 +9,7 @@ type NewRecipePageProps = {
 const emptyRecipe: RecipeDraft = {
   title: '',
   description: '',
-  category: 'soup',
+  category: '',
   difficulty: 'medium',
   cookingTimeMinutes: 30,
   servings: 2,

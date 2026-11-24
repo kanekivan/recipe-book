@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { RecipeCard } from '../components/RecipeCard'
-import type { Recipe, RecipeCategory } from '../types/recipe'
+import type { Recipe } from '../types/recipe'
 
 type RecipesPageProps = {
   recipes: Recipe[]
 }
 
 export function RecipesPage({ recipes }: RecipesPageProps) {
-  const [category, setCategory] = useState<RecipeCategory | 'all'>('all')
+  const [category, setCategory] = useState<string>('all')
 
   const visibleRecipes = recipes.filter(
     (recipe) => category === 'all' || recipe.category === category
@@ -24,19 +24,7 @@ export function RecipesPage({ recipes }: RecipesPageProps) {
         <select
           id="category-filter"
           value={category}
-          onChange={(e) => {
-            const value = e.target.value
-            if (
-              value === 'all' ||
-              value === 'soup' ||
-              value === 'main' ||
-              value === 'salad' ||
-              value === 'dessert' ||
-              value === 'bakery'
-            ) {
-              setCategory(value)
-            }
-          }}
+          onChange={(e) => setCategory(e.target.value)}
         >
           <option value="all">Все</option>
           <option value="soup">Суп</option>

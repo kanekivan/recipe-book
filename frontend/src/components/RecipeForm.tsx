@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { RecipeCategory, RecipeDifficulty, RecipeDraft } from '../types/recipe'
+import type { RecipeDifficulty, RecipeDraft } from '../types/recipe'
+import { useCategories } from '../hooks/useCategories'
 
 type RecipeFormProps = {
   initialValues: RecipeDraft
@@ -21,8 +22,18 @@ export function RecipeForm(props: RecipeFormProps) {
   }))
   const [error, setError] = useState('')
 
+  const { load, retry } = useCategories()
+  const categories = load.status === 'success' ? load.data : []
+  const selectedCategoryExists = categories.some((c) => c.id === draft.category)
+  const canSave = load.status === 'success' && selectedCategoryExists
+
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+
+    if (!canSave) {
+      setError('Дождитесь справочника и выберите доступную категорию.')
+      return
+    }
 
     const title = draft.title.trim()
     if (title.length < 3 || title.length > 100) {
@@ -104,18 +115,39 @@ export function RecipeForm(props: RecipeFormProps) {
         <select
           id="recipe-category"
           value={draft.category}
-          onChange={(e) => {
-            const category = e.target.value as RecipeCategory
-            setDraft({ ...draft, category })
-          }}
+          required
+          disabled={load.status !== 'success' || categories.length === 0}
+          onChange={(e) => setDraft({ ...draft, category: e.target.value })}
         >
-          <option value="soup">Суп</option>
-          <option value="main">Основное блюдо</option>
-          <option value="salad">Салат</option>
-          <option value="dessert">Десерт</option>
-          <option value="bakery">Выпечка</option>
+          <option value="">Выберите категорию</option>
+          {draft.category !== '' && !selectedCategoryExists && (
+            <option value={draft.category} disabled>
+              Текущий код: {draft.category} — выберите доступную категорию
+            </option>
+          )}
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </select>
       </div>
+
+      {load.status === 'loading' && (
+        <p role="status">Загружаем категории…</p>
+      )}
+      {load.status === 'error' && (
+        <div>
+          <p role="alert">{load.message}</p>
+          <button type="button" onClick={retry}>Повторить</button>
+        </div>
+      )}
+      {load.status === 'success' && categories.length === 0 && (
+        <div>
+          <p role="status">Категорий пока нет. Сохранение недоступно.</p>
+          <button type="button" onClick={retry}>Повторить</button>
+        </div>
+      )}
 
       <div>
         <label htmlFor="recipe-difficulty">Сложность</label>
@@ -179,7 +211,7 @@ export function RecipeForm(props: RecipeFormProps) {
 
       {error && <p role="alert">{error}</p>}
 
-      <button type="submit">Сохранить</button>
+      <button type="submit" disabled={!canSave}>Сохранить</button>
       <button type="button" onClick={props.onCancel}>
         Отмена
       </button>

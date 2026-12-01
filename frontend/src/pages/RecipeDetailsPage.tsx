@@ -1,6 +1,7 @@
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Recipe } from '../types/recipe'
-import { categoryLabels, difficultyLabels } from '../types/recipe'
+import { difficultyLabels } from '../types/recipe'
+import { useCategories } from '../hooks/useCategories'
 
 type RecipeDetailsPageProps = {
   recipes: Recipe[]
@@ -11,6 +12,8 @@ export function RecipeDetailsPage({ recipes, onDelete }: RecipeDetailsPageProps)
   const { id } = useParams()
   const navigate = useNavigate()
   const recipe = recipes.find((item) => item.id === id)
+  const { load } = useCategories()
+  const categories = load.status === 'success' ? load.data : []
 
   if (!recipe) {
     return (
@@ -26,7 +29,7 @@ export function RecipeDetailsPage({ recipes, onDelete }: RecipeDetailsPageProps)
     <section className="recipe-details">
       <h1>{recipe.title}</h1>
       <p>{recipe.description}</p>
-      <p><strong>Категория:</strong> {categoryLabels[recipe.category] ?? recipe.category}</p>
+      <p><strong>Категория:</strong> {categories.find((c) => c.id === recipe.category)?.name ?? recipe.category}</p>
       <p><strong>Сложность:</strong> {difficultyLabels[recipe.difficulty] ?? recipe.difficulty}</p>
       <p><strong>Время приготовления:</strong> {recipe.cookingTimeMinutes} мин.</p>
       <p><strong>Порций:</strong> {recipe.servings}</p>

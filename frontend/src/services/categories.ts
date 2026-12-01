@@ -38,7 +38,3 @@ export async function getCategories(signal: AbortSignal): Promise<Category[]> {
   const value: unknown = await response.json()
   return parseCategories(value)
 }
-
-export const isTag = isCategory
-export const parseTags = parseCategories
-export const getTags = getCategories

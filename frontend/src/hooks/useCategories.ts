@@ -15,7 +15,6 @@ export function useCategories() {
     const controller = new AbortController()
     let active = true
 
-    setLoad({ status: 'loading' })
     getCategories(controller.signal)
       .then((data) => {
         if (active) setLoad({ status: 'success', data })
@@ -40,5 +39,3 @@ export function useCategories() {
 
   return { load, retry }
 }
-
-export const useTags = useCategories

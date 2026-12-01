@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { RecipeCard } from '../components/RecipeCard'
+import { useCategories } from '../hooks/useCategories'
 import type { Recipe } from '../types/recipe'
 
 type RecipesPageProps = {
@@ -9,6 +10,8 @@ type RecipesPageProps = {
 
 export function RecipesPage({ recipes }: RecipesPageProps) {
   const [category, setCategory] = useState<string>('all')
+  const { load } = useCategories()
+  const categories = load.status === 'success' ? load.data : []
 
   const visibleRecipes = recipes.filter(
     (recipe) => category === 'all' || recipe.category === category
@@ -27,11 +30,11 @@ export function RecipesPage({ recipes }: RecipesPageProps) {
           onChange={(e) => setCategory(e.target.value)}
         >
           <option value="all">Все</option>
-          <option value="soup">Суп</option>
-          <option value="main">Основное блюдо</option>
-          <option value="salad">Салат</option>
-          <option value="dessert">Десерт</option>
-          <option value="bakery">Выпечка</option>
+          {categories.map((c) => (
+            <option key={c.id} value={c.id}>
+              {c.name}
+            </option>
+          ))}
         </select>
         <button type="button" onClick={() => setCategory('all')}>
           Сбросить фильтр
@@ -45,7 +48,13 @@ export function RecipesPage({ recipes }: RecipesPageProps) {
       ) : (
         <div className="recipe-list">
           {visibleRecipes.map((recipe) => (
-            <RecipeCard key={recipe.id} recipe={recipe} />
+            <RecipeCard
+              key={recipe.id}
+              recipe={recipe}
+              categoryName={
+                categories.find((c) => c.id === recipe.category)?.name ?? recipe.category
+              }
+            />
           ))}
         </div>
       )}

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import type { RecipeDraft } from '../types/recipe'
+import type { RecipeDifficulty, RecipeDraft } from '../types/recipe'
 import { useCategories } from '../hooks/useCategories'
 
 type RecipeFormProps = {
@@ -131,6 +131,15 @@ export function RecipeForm(props: RecipeFormProps) {
             </option>
           ))}
         </select>
+        <div className="inline-actions">
+          <button
+            type="button"
+            onClick={retry}
+            disabled={load.status === 'loading'}
+          >
+            Обновить справочник
+          </button>
+        </div>
       </div>
 
       {load.status === 'loading' && (
@@ -155,10 +164,8 @@ export function RecipeForm(props: RecipeFormProps) {
           id="recipe-difficulty"
           value={draft.difficulty}
           onChange={(e) => {
-            const difficulty = e.target.value
-            if (difficulty === 'easy' || difficulty === 'medium' || difficulty === 'hard') {
-              setDraft({ ...draft, difficulty })
-            }
+            const difficulty = e.target.value as RecipeDifficulty
+            setDraft({ ...draft, difficulty })
           }}
         >
           <option value="easy">Простой</option>

@@ -64,7 +64,10 @@ nav a.active {
   color: #92400e;
 }
 
-/* Фильтр */
+.inline-actions {
+  margin-top: 8px;
+}
+
 .filter-block {
   margin-top: 20px;
   padding: 16px;
@@ -115,7 +118,6 @@ nav a.active {
   background: #e5e7eb;
 }
 
-/* Список рецептов */
 .recipe-list {
   display: grid;
   gap: 20px;
@@ -162,7 +164,6 @@ nav a.active {
   font-size: 14px;
 }
 
-/* Детальная страница рецепта */
 .recipe-details {
   background: #ffffff;
   border: 1px solid #e5e7eb;
@@ -230,7 +231,6 @@ nav a.active {
   color: #991b1b;
 }
 
-/* Форма */
 form {
   background: #ffffff;
   border: 1px solid #e5e7eb;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { Category } from '../types/category'
 import { getCategories } from '../services/categories'
+import type { Category } from '../types/category'
 
 type CategoriesLoad =
   | { status: 'loading' }
@@ -15,6 +15,7 @@ export function useCategories() {
     const controller = new AbortController()
     let active = true
 
+    setLoad({ status: 'loading' })
     getCategories(controller.signal)
       .then((data) => {
         if (active) setLoad({ status: 'success', data })

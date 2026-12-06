@@ -15,6 +15,14 @@ export type Recipe = {
 
 export type RecipeDraft = Omit<Recipe, 'id'>
 
+export const categoryLabels: Record<string, string> = {
+  soup: 'Суп',
+  main: 'Основное блюдо',
+  salad: 'Салат',
+  dessert: 'Десерт',
+  bakery: 'Выпечка',
+}
+
 export const difficultyLabels: Record<RecipeDifficulty, string> = {
   easy: 'Простой',
   medium: 'Средний',

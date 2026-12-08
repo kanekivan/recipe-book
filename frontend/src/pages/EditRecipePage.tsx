@@ -1,22 +1,66 @@
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { RecipeForm } from '../components/RecipeForm'
+import { getRecipeById, updateRecipe } from '../services/recipes'
 import type { Recipe, RecipeDraft } from '../types/recipe'
 
-type EditRecipePageProps = {
-  recipes: Recipe[]
-  onUpdate: (id: string, draft: RecipeDraft) => void
-}
-
-export function EditRecipePage({ recipes, onUpdate }: EditRecipePageProps) {
+export function EditRecipePage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const recipe = recipes.find((item) => item.id === id)
+
+  const [recipe, setRecipe] = useState<Recipe | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState('')
+  const [isSaving, setIsSaving] = useState(false)
+  const [submitError, setSubmitError] = useState('')
+
+  useEffect(() => {
+    if (!id) return
+    const controller = new AbortController()
+    let active = true
+
+    setLoading(true)
+    setLoadError('')
+    getRecipeById(id, controller.signal)
+      .then((item) => {
+        if (!active) return
+        setRecipe(item)
+        setLoading(false)
+      })
+      .catch((err: unknown) => {
+        if (!active) return
+        setLoadError(err instanceof Error ? err.message : 'Ошибка загрузки рецепта.')
+        setLoading(false)
+      })
+
+    return () => {
+      active = false
+      controller.abort()
+    }
+  }, [id])
+
+  if (loading) {
+    return (
+      <section>
+        <p role="status">Загружаем рецепт для редактирования…</p>
+      </section>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <section>
+        <p role="alert">{loadError}</p>
+        <Link to="/recipes">К списку рецептов</Link>
+      </section>
+    )
+  }
 
   if (!recipe) {
     return (
       <section>
         <h1>Рецепт не найден</h1>
-        <p>Запись с идентификатором {id} не найдена в списке рецептов.</p>
+        <p>Запись не найдена или недоступна.</p>
         <Link to="/recipes">К списку рецептов</Link>
       </section>
     )
@@ -33,17 +77,30 @@ export function EditRecipePage({ recipes, onUpdate }: EditRecipePageProps) {
     createdAt: recipe.createdAt,
   }
 
+  async function handleSave(draft: RecipeDraft) {
+    if (!recipe) return
+    setIsSaving(true)
+    setSubmitError('')
+    try {
+      await updateRecipe(recipe.id, draft)
+      navigate(`/recipes/${recipe.id}`)
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : 'Ошибка обновления рецепта.')
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
   return (
     <section>
       <h1>Редактирование рецепта</h1>
       <RecipeForm
         key={recipe.id}
         initialValues={initialValues}
-        onSave={(draft) => {
-          onUpdate(recipe.id, draft)
-          navigate(`/recipes/${recipe.id}`)
-        }}
+        onSave={handleSave}
         onCancel={() => navigate(`/recipes/${recipe.id}`)}
+        isSaving={isSaving}
+        submitError={submitError}
       />
     </section>
   )

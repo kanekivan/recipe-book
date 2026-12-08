@@ -50,17 +50,14 @@ create table if not exists public.recipe_ingredients (
     check (char_length(btrim(name)) between 1 and 120)
 );
 
--- Включаем RLS на всех таблицах
 alter table public.categories enable row level security;
 alter table public.recipes enable row level security;
 alter table public.recipe_ingredients enable row level security;
 
--- Отзываем все права по умолчанию у клиентских ролей
 revoke all on table public.categories from anon, authenticated;
 revoke all on table public.recipes from anon, authenticated;
 revoke all on table public.recipe_ingredients from anon, authenticated;
 
--- Для публичного справочника категорий разрешаем только чтение (SELECT)
 grant select on table public.categories to anon, authenticated;
 
 create policy "categories are publicly readable"
@@ -68,6 +65,3 @@ on public.categories
 for select
 to anon, authenticated
 using (true);
-
--- Личные таблицы recipes и recipe_ingredients в ЛР 5 полностью закрыты:
--- ни прав GRANT, ни политик RLS для anon/authenticated пока нет.

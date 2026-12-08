@@ -1,4 +1,3 @@
--- Воспроизводимые справочные данные категорий блюд
 insert into public.categories (id, name)
 values
   ('soup', 'Суп'),

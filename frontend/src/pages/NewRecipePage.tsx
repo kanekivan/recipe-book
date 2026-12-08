@@ -1,10 +1,9 @@
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { RecipeForm } from '../components/RecipeForm'
+import { useAuth } from '../hooks/useAuth'
+import { createRecipe } from '../services/recipes'
 import type { RecipeDraft } from '../types/recipe'
-
-type NewRecipePageProps = {
-  onCreate: (draft: RecipeDraft) => string
-}
 
 const emptyRecipe: RecipeDraft = {
   title: '',
@@ -17,12 +16,24 @@ const emptyRecipe: RecipeDraft = {
   createdAt: new Date().toISOString().slice(0, 10),
 }
 
-export function NewRecipePage({ onCreate }: NewRecipePageProps) {
+export function NewRecipePage() {
+  const { user } = useAuth()
   const navigate = useNavigate()
+  const [isSaving, setIsSaving] = useState(false)
+  const [submitError, setSubmitError] = useState('')
 
-  function handleSave(draft: RecipeDraft) {
-    const id = onCreate(draft)
-    navigate(`/recipes/${id}`)
+  async function handleSave(draft: RecipeDraft) {
+    if (!user) return
+    setIsSaving(true)
+    setSubmitError('')
+    try {
+      const created = await createRecipe(draft, user.id)
+      navigate(`/recipes/${created.id}`)
+    } catch (error: unknown) {
+      setSubmitError(error instanceof Error ? error.message : 'Ошибка сохранения.')
+    } finally {
+      setIsSaving(false)
+    }
   }
 
   return (
@@ -32,6 +43,8 @@ export function NewRecipePage({ onCreate }: NewRecipePageProps) {
         initialValues={emptyRecipe}
         onSave={handleSave}
         onCancel={() => navigate('/recipes')}
+        isSaving={isSaving}
+        submitError={submitError}
       />
     </section>
   )

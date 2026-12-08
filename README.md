@@ -9,32 +9,30 @@
 
 ---
 
-## О проекте (ЛР 5)
+## О проекте (ЛР 6)
 
-На этапе лабораторной работы №5 создана реляционная схема базы данных в PostgreSQL (Supabase), настроены права доступа и Row Level Security (RLS), а источник справочника категорий перенесён из статического JSON в таблицу `public.categories` в Supabase.
+На этапе лабораторной работы №6 подключена аутентификация **Supabase Auth** (регистрация, вход, выход и отслеживание текущей сессии) и постоянное хранение личных рецептов в PostgreSQL (`public.recipes`). Настроены политики Row Level Security (`auth.uid() = owner_id`), гарантирующие изоляцию данных разных пользователей.
 
-### Схема базы данных
-- `public.categories` (**публичный справочник**): `id` (`text`, PK), `name` (`text`, `unique`). Доступ для ролей `anon` и `authenticated`: только `SELECT`.
-- `public.recipes` (**личные записи**): `id` (`uuid`, PK), `owner_id` (`uuid`, FK -> `auth.users.id`), `category_id` (`text`, FK -> `public.categories.id`), `title`, `description`, `difficulty`, `cooking_time_minutes`, `servings`, `calories`, `created_at`, `inserted_at`. Включает `CHECK`-ограничения (в т.ч. `hard` >= 30 мин). До ЛР 6 таблица полностью закрыта от клиентских ролей.
-- `public.recipe_ingredients` (**связанная таблица**): `id`, `recipe_id` (FK -> `public.recipes.id`), `owner_id` (FK -> `auth.users.id`), `name`, `amount`, `is_checked`. Закрыта до ЛР 7.
-
-> **Примечание об ограничении хранения:** Постоянным источником в ЛР 5 стал только справочник категорий из Supabase. Основные рецепты по-прежнему хранятся в оперативной памяти текущего сеанса (`App.tsx`) и при перезагрузке страницы возвращаются к демонстрационному набору. Перенос личных записей в БД будет выполнен в ЛР 6.
+### Хранение и доступ
+- Справочник `public.categories` открыт на `SELECT` всем.
+- Таблица `public.recipes` доступна только авторизованным пользователям (`authenticated`) строго для собственных записей (`owner_id = auth.uid()`).
+- Неавторизованный пользователь перенаправляется на экран входа/регистрации `/auth`.
 
 ---
 
 ## Переменные окружения (`frontend/.env.local`)
 
-Скопируйте `frontend/.env.example` в `frontend/.env.local` и укажите параметры учебного проекта Supabase:
 - `VITE_SUPABASE_URL` — URL проекта Supabase
 - `VITE_SUPABASE_PUBLISHABLE_KEY` — публичный ключ (Publishable Key)
-
-*(Секретные ключи `service_role` и пароль БД во frontend и Git не добавляются).*
 
 ---
 
 ## Подготовка БД и запуск
 
-1. В Supabase SQL Editor выполните сначала `supabase/migrations/202611240001_initial_schema.sql`, затем `supabase/seed.sql`.
+1. Выполните в Supabase SQL Editor (по порядку):
+   - `supabase/migrations/202611240001_initial_schema.sql`
+   - `supabase/migrations/202611240002_recipes_auth_rls.sql`
+   - `supabase/seed.sql`
 2. Запустите frontend:
 ```bash
 cd frontend

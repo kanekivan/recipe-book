@@ -5,8 +5,10 @@ import { useCategories } from '../hooks/useCategories'
 
 type RecipeFormProps = {
   initialValues: RecipeDraft
-  onSave: (draft: RecipeDraft) => void
+  onSave: (draft: RecipeDraft) => Promise<void> | void
   onCancel: () => void
+  isSaving?: boolean
+  submitError?: string
 }
 
 export function RecipeForm(props: RecipeFormProps) {
@@ -25,7 +27,7 @@ export function RecipeForm(props: RecipeFormProps) {
   const { load, retry } = useCategories()
   const categories = load.status === 'success' ? load.data : []
   const selectedCategoryExists = categories.some((c) => c.id === draft.category)
-  const canSave = load.status === 'success' && selectedCategoryExists
+  const canSave = load.status === 'success' && selectedCategoryExists && !props.isSaving
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -53,7 +55,12 @@ export function RecipeForm(props: RecipeFormProps) {
     }
 
     const cookingTime = Number(draft.cookingTimeMinutes)
-    if (!draft.cookingTimeMinutes.trim() || !Number.isFinite(cookingTime) || cookingTime <= 0 || cookingTime > 1440) {
+    if (
+      !draft.cookingTimeMinutes.trim() ||
+      !Number.isFinite(cookingTime) ||
+      cookingTime <= 0 ||
+      cookingTime > 1440
+    ) {
       setError('Время приготовления должно быть числом от 1 до 1440 минут.')
       return
     }
@@ -76,7 +83,7 @@ export function RecipeForm(props: RecipeFormProps) {
     }
 
     setError('')
-    props.onSave({
+    void props.onSave({
       title,
       description,
       category: draft.category,
@@ -219,9 +226,12 @@ export function RecipeForm(props: RecipeFormProps) {
       </div>
 
       {error && <p role="alert">{error}</p>}
+      {props.submitError && <p role="alert">{props.submitError}</p>}
 
-      <button type="submit" disabled={!canSave}>Сохранить</button>
-      <button type="button" onClick={props.onCancel}>
+      <button type="submit" disabled={!canSave}>
+        {props.isSaving ? 'Сохраняем…' : 'Сохранить'}
+      </button>
+      <button type="button" onClick={props.onCancel} disabled={props.isSaving}>
         Отмена
       </button>
     </form>

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { RecipeForm } from '../components/RecipeForm'
 import { useAuth } from '../hooks/useAuth'
-import { createRecipe } from '../services/recipes'
+import { createRecipe, getRecipeById } from '../services/recipes'
 import type { RecipeDraft } from '../types/recipe'
 
 const emptyRecipe: RecipeDraft = {
@@ -28,6 +28,7 @@ export function NewRecipePage() {
     setSubmitError('')
     try {
       const created = await createRecipe(draft, user.id)
+      await getRecipeById(created.id)
       navigate(`/recipes/${created.id}`)
     } catch (error: unknown) {
       setSubmitError(error instanceof Error ? error.message : 'Ошибка сохранения.')

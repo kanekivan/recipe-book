@@ -19,8 +19,6 @@ export function EditRecipePage() {
     const controller = new AbortController()
     let active = true
 
-    setLoading(true)
-    setLoadError('')
     getRecipeById(id, controller.signal)
       .then((item) => {
         if (!active) return
@@ -29,6 +27,7 @@ export function EditRecipePage() {
       })
       .catch((err: unknown) => {
         if (!active) return
+        if (err instanceof DOMException && err.name === 'AbortError') return
         setLoadError(err instanceof Error ? err.message : 'Ошибка загрузки рецепта.')
         setLoading(false)
       })
@@ -82,8 +81,9 @@ export function EditRecipePage() {
     setIsSaving(true)
     setSubmitError('')
     try {
-      await updateRecipe(recipe.id, draft)
-      navigate(`/recipes/${recipe.id}`)
+      const saved = await updateRecipe(recipe.id, draft)
+      await getRecipeById(saved.id)
+      navigate(`/recipes/${saved.id}`)
     } catch (err: unknown) {
       setSubmitError(err instanceof Error ? err.message : 'Ошибка обновления рецепта.')
     } finally {

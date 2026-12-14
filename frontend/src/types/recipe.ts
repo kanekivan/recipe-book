@@ -6,6 +6,7 @@ export type Recipe = {
   title: string
   description: string
   category: string
+  categoryName: string
   difficulty: RecipeDifficulty
   cookingTimeMinutes: number
   servings: number
@@ -13,7 +14,19 @@ export type Recipe = {
   createdAt: string
 }
 
-export type RecipeDraft = Omit<Recipe, 'id' | 'ownerId'>
+export type RecipeDraft = Omit<Recipe, 'id' | 'ownerId' | 'categoryName'>
+
+export type RecipeFilters = {
+  query: string
+  categoryId: 'all' | string
+  difficulty: 'all' | RecipeDifficulty
+}
+
+export const emptyRecipeFilters: RecipeFilters = {
+  query: '',
+  categoryId: 'all',
+  difficulty: 'all',
+}
 
 export const difficultyLabels: Record<RecipeDifficulty, string> = {
   easy: 'Простой',

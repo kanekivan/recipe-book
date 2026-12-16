@@ -102,16 +102,18 @@ nav a.active {
   gap: 10px;
 }
 
-.filter-block {
+form.filter-block {
   margin-top: 20px;
   padding: 16px;
   background: #ffffff;
   border-radius: 10px;
   border: 1px solid #e5e7eb;
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: 12px;
+  max-width: none;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
@@ -399,8 +401,7 @@ select:disabled {
 .filter-actions {
   display: flex;
   gap: 8px;
-  align-items: flex-end;
-  padding-top: 20px;
+  align-items: center;
 }
 
 .empty-state {
@@ -474,11 +475,17 @@ select:disabled {
   font-size: 14px;
 }
 
-.ingredient-form {
+form.ingredient-form {
   display: flex;
+  flex-direction: row;
   flex-wrap: wrap;
   gap: 12px;
   align-items: flex-end;
+  max-width: none;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: transparent;
   margin-top: 12px;
 }
 

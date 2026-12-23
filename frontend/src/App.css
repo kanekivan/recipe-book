@@ -102,6 +102,23 @@ nav a.active {
   gap: 10px;
 }
 
+.btn-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 9px 16px;
+  background: #2563eb;
+  color: #ffffff;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  transition: background 0.15s ease;
+}
+
+.btn-link:hover {
+  background: #1d4ed8;
+}
+
 form.filter-block {
   margin-top: 20px;
   padding: 16px;
@@ -117,10 +134,11 @@ form.filter-block {
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
-.filter-block label {
-  font-size: 14px;
+form.filter-block label {
+  font-size: 13px;
   font-weight: 600;
   color: #374151;
+  margin-bottom: 0;
 }
 
 .filter-block select,
@@ -141,7 +159,8 @@ form.filter-block {
 }
 
 .filter-block button {
-  padding: 6px 12px;
+  padding: 8px 14px;
+  height: 36px;
   background: #f3f4f6;
   border: 1px solid #d1d5db;
   border-radius: 6px;
@@ -152,8 +171,19 @@ form.filter-block {
   transition: background 0.15s;
 }
 
-.filter-block button:hover {
+.filter-block button:hover:not(:disabled) {
   background: #e5e7eb;
+}
+
+.filter-block button[type="submit"] {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.filter-block button[type="submit"]:hover:not(:disabled) {
+  background: #1d4ed8;
 }
 
 .recipe-list {
@@ -402,6 +432,11 @@ select:disabled {
   display: flex;
   gap: 8px;
   align-items: center;
+}
+
+form.filter-block .filter-actions button {
+  padding: 8px 14px;
+  height: 36px;
 }
 
 .empty-state {

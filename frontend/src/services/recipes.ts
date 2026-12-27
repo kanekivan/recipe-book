@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { apiFetch } from './api'
 import type {
   Recipe,
   RecipeDifficulty,
@@ -133,32 +134,25 @@ export async function getRecipeById(
   return mapRowToRecipe(data)
 }
 
-export async function createRecipe(
+export async function createRecipeViaApi(
   draft: RecipeDraft,
-  ownerId: string
+  accessToken: string
 ): Promise<Recipe> {
-  const { data, error } = await supabase
-    .from('recipes')
-    .insert({
-      owner_id: ownerId,
-      category_id: draft.category,
+  const row = await apiFetch<RecipeRow>('/api/recipes', accessToken, {
+    method: 'POST',
+    body: JSON.stringify({
+      category: draft.category,
       title: draft.title,
       description: draft.description,
       difficulty: draft.difficulty,
-      cooking_time_minutes: draft.cookingTimeMinutes,
+      cookingTimeMinutes: draft.cookingTimeMinutes,
       servings: draft.servings,
       calories: draft.calories,
-      created_at: draft.createdAt,
-    })
-    .select(RECIPE_COLUMNS)
-    .single()
-    .overrideTypes<RecipeRow, { merge: false }>()
+      createdAt: draft.createdAt,
+    }),
+  })
 
-  if (error) {
-    throw new Error(`Не удалось сохранить рецепт: ${error.message}`)
-  }
-
-  return mapRowToRecipe(data)
+  return mapRowToRecipe(row)
 }
 
 export async function updateRecipe(

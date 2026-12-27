@@ -71,3 +71,31 @@
 5. Проверить пустой список, граничный рецепт ровно 30 минут, изменение рецепта через CRUD и повторный расчёт.
 6. Проверить через `curl` неверное тело (`400`), битый JSON (`400`), неизвестный `kind` и маршрут (`404`).
 7. Остановить `backend` — панель показывает ошибку доступности API, CRUD через Supabase остаётся рабочим.
+
+---
+
+## Лабораторная работа №9: React, Node и Supabase в одном сценарии
+
+### Результат этапа
+- В `backend/` установлен `@supabase/supabase-js` и обновлены `backend/.env.example` и `backend/src/config.ts` с проверкой обязательных переменных (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`) при старте и запретом `service_role` / `sb_secret_`.
+- Добавлена фабрика `backend/src/supabase.ts`: отдельный stateless `authClient` для `getUser(token)` и `createUserClient(config, token)` с опцией `accessToken: async () => token` (новый клиент на каждый HTTP-запрос, без `global.headers.Authorization` и без сохранения сессии).
+- Добавлен auth middleware `backend/src/auth.ts` (`createRequireUser`), проверяющий `Authorization: Bearer ...` через `getUser(token)` и сохраняющий `{ token, userId }` в `res.locals.auth` только на время текущего запроса.
+- Добавлены `backend/src/recipes.ts`:
+  - `parseCreateRecipe` (строгая runtime-валидация по правилам БД `CHECK`, явный отказ при передаче `owner_id` / `ownerId` / `id` / `inserted_at`);
+  - `parseDateRange` (проверка `YYYY-MM-DD`, `from <= to`, лимит `732` дня);
+  - `loadAllRecipesForSummary` (постраничная загрузка по `500` строк через детерминированный `order` и `.range(...)` до неполной страницы);
+  - `mapSupabaseError` (перевод `23505 -> 409`, `23503/23514/22P02 -> 400`, `42501 -> 403`, остальное -> безопасный `500`).
+- В `backend/src/app.ts` **удалён** временный `POST /api/summary/:kind`, добавлены защищённые `POST /api/recipes` (`201`) и `GET /api/summary?from=...&to=...` (`200`).
+- Во frontend добавлен `frontend/src/services/api.ts` (`apiFetch` + `ApiError`), `NewRecipePage` переведена на `createRecipeViaApi` с передачей актуального `session.access_token`, обработкой `401` (ссылка на повторный вход с сохранением черновика) и `400` (`fieldErrors`). `RecipeSummaryPanel` переведена на `GET /api/summary` с выбором периода `[from, to]` и обработкой `401`.
+- Расширены автотесты `node:test`: `summary.test.ts` (чистая функция), `recipes.test.ts` (валидация, запрет `owner_id`, диапазон дат, пагинация 2 страниц, маппинг ошибок), `api.test.ts` (публичный health, `404` на удалённый маршрут ЛР 8, `401`, `400` при подмене `owner_id`, `201` с `owner_id` из токена, параллельные запросы A и B без смешивания контекстов).
+- Обновлены `docs/api.md` и `README.md`.
+
+### Сценарий проверки двух аккаунтов
+1. `cd backend && npm run typecheck && npm test && npm run build` — без ошибок.
+2. `cd frontend && npm run lint && npm run build` — без ошибок.
+3. Проверить живой сервер: `GET /api/health` → `200`, `POST /api/summary/recipes` → `404`, `POST /api/recipes` и `GET /api/summary` без токена или с фейковым токеном → `401`.
+4. Войти как аккаунт A → создать рецепт через форму (`POST /api/recipes` `201` в Network) → `F5` → проверить строку в Supabase и `GET /api/summary` (`200`).
+5. Войти как аккаунт B → создать другой рецепт → проверить, что список и сводка B не содержат данные A.
+6. От имени B отправить `POST /api/recipes` с `owner_id` аккаунта A → получить `400 VALIDATION_ERROR` с `fields.owner_id`.
+7. Отправить параллельные запросы A и B (покрыто автотестом в `api.test.ts` и можно повторить двумя `curl`) — контексты не смешиваются.
+8. После ручной проверки удалить тестовые рецепты через кнопку удаления в интерфейсе.

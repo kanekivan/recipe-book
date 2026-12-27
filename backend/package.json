@@ -5,17 +5,18 @@
   "description": "Node.js + Express + TypeScript API for Recipe Book",
   "main": "dist/index.js",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/index.ts",
     "typecheck": "tsc --noEmit",
     "build": "tsc",
-    "start": "node dist/index.js",
-    "test": "npm run build && node --test dist/summary.test.js dist/api.test.js"
+    "start": "node --env-file-if-exists=.env dist/index.js",
+    "test": "npm run build && node --test dist/summary.test.js dist/recipes.test.js dist/api.test.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@supabase/supabase-js": "^2.121.0",
     "cors": "^2.8.6",
     "express": "^5.3.0"
   },

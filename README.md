@@ -9,15 +9,13 @@
 
 ---
 
-## О проекте (ЛР 8)
+## О проекте (ЛР 9)
 
-Проект состоит из **двух отдельных процессов**:
-- **`frontend/`** (Vite + React + TypeScript, порт `5173`) — интерфейс и работа с Supabase (Auth, CRUD рецептов, ингредиенты, фильтры ЛР 7).
-- **`backend/`** (Node.js + Express + TypeScript, порт `3000`) — отдельный HTTP API с маршрутами `GET /api/health` и `POST /api/summary/recipes`, runtime-валидацией, CORS, лимитом JSON `100kb` и едиными обработчиками `400 / 404 / 413 / 500`.
+Проект объединяет **React, Node API и Supabase** в одном авторизованном сценарии `React → Node → Supabase`:
+- **`frontend/`** (Vite + React + TypeScript, порт `5173`) — интерфейс. Создание рецепта (`POST /api/recipes`) и расчёт личной сводки (`GET /api/summary?from=...&to=...`) передают актуальный `access_token` из `useAuth().session` в заголовке `Authorization: Bearer <token>`. Остальной CRUD (чтение, обновление, удаление рецептов и ингредиенты) продолжает работать напрямую с Supabase под RLS.
+- **`backend/`** (Node.js + Express + TypeScript + `@supabase/supabase-js`, порт `3000`) — проверяет обязательные переменные окружения при старте, верифицирует Bearer-токен через `authClient.auth.getUser(token)`, создаёт **отдельный Supabase-клиент на каждый запрос** через опцию `accessToken: async () => token` (без `service_role` / `secret`), выполняет runtime-валидацию, постраничную загрузку для сводки и маппинг ошибок БД в безопасные `400 / 401 / 403 / 404 / 409 / 413 / 500`.
 
-На экране списка рецептов добавлена панель сводки (`RecipeSummaryPanel`), которая отправляет только нужные поля (`difficulty`, `cookingTimeMinutes`, `calories`) в Node API, отображает загрузку, результат или ошибку и помечает старые числа устаревшими при изменении списка. Данные по-прежнему хранятся в Supabase; в ЛР 8 backend ничего не записывает и не читает БД.
-
-Контракт маршрутов описан в [docs/api.md](docs/api.md).
+Временный маршрут ЛР 8 `POST /api/summary/:kind` удалён. Контракт маршрутов описан в [docs/api.md](docs/api.md).
 
 ---
 
@@ -28,9 +26,11 @@
 - `VITE_SUPABASE_PUBLISHABLE_KEY` — публичный ключ (Publishable Key)
 - `VITE_API_BASE_URL` — базовый URL backend API (локально `http://localhost:3000`)
 
-### `backend/.env` (необязательно в ЛР 8, по образцу `backend/.env.example`)
-- `PORT` — порт HTTP API (по умолчанию `3000`)
+### `backend/.env` (по образцу `backend/.env.example`, не коммитится)
+- `SUPABASE_URL` — URL проекта Supabase
+- `SUPABASE_PUBLISHABLE_KEY` — публичный ключ (НЕ `service_role` / `sb_secret_`)
 - `FRONTEND_ORIGIN` — разрешённый origin для CORS (по умолчанию `http://localhost:5173`)
+- `PORT` — порт HTTP API (по умолчанию `3000`)
 
 ---
 
@@ -77,9 +77,10 @@ npm run build
 npm run preview
 ```
 
-### Сценарий ручной проверки (ЛР 8)
-1. Открыть `http://localhost:3000/api/health` — ответ `200 { "status": "ok" }`.
-2. На странице `/recipes` нажать «Рассчитать», проверить в DevTools → Network запрос `POST /api/summary/recipes`.
-3. Изменить/добавить рецепт через CRUD и снова нажать «Рассчитать» — числа обновятся.
-4. Отправить неверные поля и битый JSON через `curl` — получить `400`; открыть `/api/unknown` или `/api/summary/tasks` — получить `404`.
-5. Остановить backend и нажать «Рассчитать» — появится понятная ошибка, а CRUD через Supabase продолжит работать.
+### Сценарий проверки (ЛР 9)
+1. `GET /api/health` без токена → `200 { "status": "ok" }`.
+2. `POST /api/summary/recipes` (старый маршрут ЛР 8) → `404`.
+3. `POST /api/recipes` и `GET /api/summary?from=...&to=...` без токена или со случайным токеном → `401`.
+4. Войти под аккаунтом A, создать рецепт — увидеть `POST /api/recipes` (`201`) в Network, строку в Supabase и обновлённую сводку через `GET /api/summary` (`200`).
+5. Войти под аккаунтом B — создать свой рецепт и убедиться, что сводка и список изолированы от A.
+6. Попытаться передать `owner_id` аккаунта A от имени B — API отклоняет с `400` (`fields.owner_id`), а RLS дополнительно блокирует подмену в БД.

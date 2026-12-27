@@ -626,3 +626,24 @@ button.btn-primary:hover:not(:disabled) {
   font-size: 20px;
   color: #111827;
 }
+
+.summary-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.summary-controls .filter-field {
+  max-width: 220px;
+}
+
+.field-errors-list {
+  margin: 12px 0 0;
+  padding: 12px 16px 12px 30px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #b91c1c;
+  font-size: 14px;
+}

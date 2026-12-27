@@ -1,17 +1,44 @@
 import cors from 'cors'
 import express from 'express'
 import type { NextFunction, Request, Response } from 'express'
+import type { AuthLocalsMap, TokenVerifier } from './auth.js'
+import { createRequireUser } from './auth.js'
 import { HttpError } from './errors.js'
-import { calculateRecipeSummary, parseSummaryBody } from './summary.js'
+import type { SummarySupabaseClientLike, SupabaseErrorLike } from './recipes.js'
+import {
+  RECIPE_COLUMNS,
+  loadAllRecipesForSummary,
+  mapSupabaseError,
+  parseCreateRecipe,
+  parseDateRange,
+} from './recipes.js'
+import { calculateRecipeSummary } from './summary.js'
 
-export function createApp(frontendOrigin: string) {
+export type RecipeInsertClientLike = {
+  from: (table: string) => ReturnType<SummarySupabaseClientLike['from']> & {
+    insert: (values: Record<string, unknown>) => {
+      select: (columns: string) => {
+        single: () => PromiseLike<{ data: unknown; error: SupabaseErrorLike | null }>
+      }
+    }
+  }
+}
+
+export type AppDependencies = {
+  frontendOrigin: string
+  verifyToken: TokenVerifier
+  createUserClient: (token: string) => RecipeInsertClientLike
+}
+
+export function createApp(deps: AppDependencies) {
   const app = express()
+  const requireUser = createRequireUser(deps.verifyToken)
 
   app.use(
     cors({
-      origin: frontendOrigin,
+      origin: deps.frontendOrigin,
       methods: ['GET', 'POST'],
-      allowedHeaders: ['Content-Type'],
+      allowedHeaders: ['Content-Type', 'Authorization'],
     }),
   )
   app.use(express.json({ limit: '100kb' }))
@@ -20,15 +47,57 @@ export function createApp(frontendOrigin: string) {
     response.status(200).json({ status: 'ok' })
   })
 
-  app.post('/api/summary/:kind', (request: Request, response: Response) => {
-    if (request.params.kind !== 'recipes') {
-      throw new HttpError(404, 'NOT_FOUND', 'Вид сводки не найден')
-    }
+  app.post(
+    '/api/recipes',
+    requireUser,
+    async (request: Request, response: Response<unknown, AuthLocalsMap>) => {
+      const input = parseCreateRecipe(request.body)
+      const auth = response.locals.auth
+      if (!auth) {
+        throw new HttpError(401, 'UNAUTHORIZED', 'Требуется вход')
+      }
 
-    const items = parseSummaryBody(request.body)
-    const data = calculateRecipeSummary(items)
-    response.status(200).json({ data })
-  })
+      const supabase = deps.createUserClient(auth.token)
+      const { data, error } = await supabase
+        .from('recipes')
+        .insert({
+          owner_id: auth.userId,
+          category_id: input.category,
+          title: input.title,
+          description: input.description,
+          difficulty: input.difficulty,
+          cooking_time_minutes: input.cookingTimeMinutes,
+          servings: input.servings,
+          calories: input.calories,
+          created_at: input.createdAt,
+        })
+        .select(RECIPE_COLUMNS)
+        .single()
+
+      if (error) {
+        throw mapSupabaseError(error)
+      }
+
+      response.status(201).json({ data })
+    },
+  )
+
+  app.get(
+    '/api/summary',
+    requireUser,
+    async (request: Request, response: Response<unknown, AuthLocalsMap>) => {
+      const range = parseDateRange(request.query)
+      const auth = response.locals.auth
+      if (!auth) {
+        throw new HttpError(401, 'UNAUTHORIZED', 'Требуется вход')
+      }
+
+      const supabase = deps.createUserClient(auth.token)
+      const items = await loadAllRecipesForSummary(supabase, range)
+      const data = calculateRecipeSummary(items)
+      response.status(200).json({ data })
+    },
+  )
 
   app.use((_request: Request, response: Response) => {
     response.status(404).json({

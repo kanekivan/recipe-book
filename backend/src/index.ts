@@ -1,10 +1,29 @@
 import { createApp } from './app.js'
+import { loadConfig } from './config.js'
+import { createAuthVerifierClient, createUserClient } from './supabase.js'
+import type { RecipeInsertClientLike } from './app.js'
 
-const port = Number(process.env.PORT ?? 3000)
-const frontendOrigin = process.env.FRONTEND_ORIGIN ?? 'http://localhost:5173'
+const config = loadConfig()
+const authClient = createAuthVerifierClient(config)
 
-const app = createApp(frontendOrigin)
+const app = createApp({
+  frontendOrigin: config.frontendOrigin,
+  verifyToken: async (token) => {
+    const { data, error } = await authClient.auth.getUser(token)
+    if (error || !data.user) {
+      return {
+        error: {
+          status: error?.status,
+          name: error?.name,
+        },
+      }
+    }
+    return { userId: data.user.id }
+  },
+  createUserClient: (token) =>
+    createUserClient(config, token) as unknown as RecipeInsertClientLike,
+})
 
-app.listen(port, () => {
-  console.log(`API: http://localhost:${port}`)
+app.listen(config.port, () => {
+  console.log(`API: http://localhost:${config.port}`)
 })

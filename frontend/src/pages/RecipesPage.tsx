@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { RecipeCard } from '../components/RecipeCard'
 import { RecipeFiltersForm } from '../components/RecipeFiltersForm'
+import { RecipeSummaryPanel } from '../components/RecipeSummaryPanel'
 import { useAuth } from '../hooks/useAuth'
 import { useCategories } from '../hooks/useCategories'
 import { getRecipes } from '../services/recipes'
@@ -101,6 +102,10 @@ export function RecipesPage() {
             Повторить
           </button>
         </div>
+      )}
+
+      {load.status === 'success' && !isRefreshing && (
+        <RecipeSummaryPanel recipes={recipes} />
       )}
 
       {load.status === 'success' && !isRefreshing && recipes.length === 0 && !hasFilters && (

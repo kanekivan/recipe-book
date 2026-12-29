@@ -24,6 +24,6 @@ const app = createApp({
     createUserClient(config, token) as unknown as RecipeInsertClientLike,
 })
 
-app.listen(config.port, () => {
-  console.log(`API: http://localhost:${config.port}`)
+app.listen(config.port, config.host, () => {
+  console.log(`API is listening on ${config.host}:${config.port}`)
 })

@@ -24,13 +24,16 @@
 ### `frontend/.env.local` (по образцу `frontend/.env.example`)
 - `VITE_SUPABASE_URL` — URL проекта Supabase
 - `VITE_SUPABASE_PUBLISHABLE_KEY` — публичный ключ (Publishable Key)
-- `VITE_API_BASE_URL` — базовый URL backend API (локально `http://localhost:3000`)
+- `VITE_API_BASE_URL` — базовый URL backend API (локально `http://localhost:3000`, в production — HTTPS-адрес без `/api`)
 
 ### `backend/.env` (по образцу `backend/.env.example`, не коммитится)
 - `SUPABASE_URL` — URL проекта Supabase
 - `SUPABASE_PUBLISHABLE_KEY` — публичный ключ (НЕ `service_role` / `sb_secret_`)
-- `FRONTEND_ORIGIN` — разрешённый origin для CORS (по умолчанию `http://localhost:5173`)
+- `FRONTEND_ORIGIN` — разрешённый origin для CORS (по умолчанию `http://localhost:5173`; допускается список через запятую)
 - `PORT` — порт HTTP API (по умолчанию `3000`)
+- `HOST` — сетевой интерфейс (по умолчанию `0.0.0.0` для хостинга)
+
+Инструкция по публикации (ЛР 10): [docs/deployment.md](docs/deployment.md).
 
 ---
 

@@ -34,11 +34,24 @@ export function createApp(deps: AppDependencies) {
   const app = express()
   const requireUser = createRequireUser(deps.verifyToken)
 
+  const allowedOrigins = new Set(
+    deps.frontendOrigin
+      .split(',')
+      .map((origin) => origin.trim().replace(/\/+$/, ''))
+      .filter(Boolean),
+  )
+
   app.use(
     cors({
-      origin: deps.frontendOrigin,
-      methods: ['GET', 'POST'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.has(origin)) {
+          callback(null, true)
+          return
+        }
+        callback(null, false)
+      },
+      methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Authorization', 'Content-Type'],
     }),
   )
   app.use(express.json({ limit: '100kb' }))

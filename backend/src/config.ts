@@ -1,5 +1,6 @@
 export type AppConfig = {
   port: number
+  host: string
   frontendOrigin: string
   supabaseUrl: string
   supabasePublishableKey: string
@@ -8,7 +9,13 @@ export type AppConfig = {
 export function loadConfig(): AppConfig {
   const supabaseUrl = process.env.SUPABASE_URL?.trim() ?? ''
   const supabasePublishableKey = process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ?? ''
-  const frontendOrigin = process.env.FRONTEND_ORIGIN?.trim() || 'http://localhost:5173'
+  const rawFrontendOrigin = process.env.FRONTEND_ORIGIN?.trim() || 'http://localhost:5173'
+  const frontendOrigin = rawFrontendOrigin
+    .split(',')
+    .map((origin) => origin.trim().replace(/\/+$/, ''))
+    .filter(Boolean)
+    .join(',')
+  const host = process.env.HOST?.trim() || '0.0.0.0'
   const rawPort = process.env.PORT?.trim() || '3000'
   const port = Number(rawPort)
 
@@ -37,6 +44,7 @@ export function loadConfig(): AppConfig {
 
   return {
     port,
+    host,
     frontendOrigin,
     supabaseUrl,
     supabasePublishableKey,

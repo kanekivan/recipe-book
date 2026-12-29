@@ -99,3 +99,21 @@
 6. От имени B отправить `POST /api/recipes` с `owner_id` аккаунта A → получить `400 VALIDATION_ERROR` с `fields.owner_id`.
 7. Отправить параллельные запросы A и B (покрыто автотестом в `api.test.ts` и можно повторить двумя `curl`) — контексты не смешиваются.
 8. После ручной проверки удалить тестовые рецепты через кнопку удаления в интерфейсе.
+
+---
+
+## Лабораторная работа №10: Публикация full-stack приложения
+
+### Результат этапа
+- `backend/src/config.ts` и `backend/src/index.ts` подготовлены к хостингу: добавлена переменная `HOST` (по умолчанию `0.0.0.0`), проверка `PORT`, логирование `API is listening on ${host}:${port}`, нормализация завершающего `/` в `FRONTEND_ORIGIN`.
+- В `backend/src/app.ts` обновлён production CORS: точная проверка origin (поддержка одного origin или списка через запятую), методы `GET`, `POST`, `PATCH`, `DELETE`, `OPTIONS`, заголовки `Authorization`, `Content-Type`.
+- Обновлён `backend/.env.example` (добавлена переменная `HOST=0.0.0.0`).
+- Добавлены правила SPA fallback: `frontend/public/_redirects` (`/* /index.html 200` для Render/Netlify/Cloudflare Pages) и `frontend/vercel.json` (rewrite для Vercel).
+- Добавлена инструкция по публикации `docs/deployment.md`, обновлён `README.md`.
+- Локально проверены `npm ci`, `npm run typecheck`, `npm test`, `npm run build` (backend) и `npm ci`, `npm run build` (frontend).
+
+### Остаётся выполнить на аккаунтах хостинга и Supabase
+1. Задеплоить `backend` как web service (`Root directory: backend`, `npm ci && npm run build`, `npm start`) и задать runtime-переменные (`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `FRONTEND_ORIGIN`, `HOST=0.0.0.0`).
+2. Задеплоить `frontend` как static site (`Root directory: frontend`, `npm ci && npm run build`, `Publish directory: dist`) и задать build-time переменные (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_API_BASE_URL`).
+3. В Supabase Auth → URL Configuration указать production `Site URL` и `Redirect URLs`.
+4. Записать публичные URL в `docs/deployment.md` и пройти smoke-тест из чистого окна и с телефона.
